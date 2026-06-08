@@ -7,8 +7,16 @@ import { CartItemCard } from "@/components/cart/CartItemCard";
 import { OrderSummary } from "@/components/cart/OrderSummary";
 
 export function CartView() {
-  const { items, itemCount, subtotal, vat, total, updateQuantity, removeItem } =
+  const { items, itemCount, subtotal, vat, total, loading, updateQuantity, removeItem } =
     useCart();
+
+  if (loading) {
+    return (
+      <div className="py-16 text-center text-on-surface-variant">
+        جاري تحميل السلة...
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return <CartEmptyState />;

@@ -1,30 +1,42 @@
-import { MEMBERSHIP } from "@/lib/constants/dashboard";
+"use client";
 
-const RADIUS = 88;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const STROKE_OFFSET =
-  CIRCUMFERENCE - (MEMBERSHIP.progress / 100) * CIRCUMFERENCE;
+import type { ProfileResponse } from "@/lib/api/types";
 
-export function MembershipCard() {
+const TIER_LABELS: Record<string, string> = {
+  GOLD: "المستوى الذهبي",
+  ELITE: "المستوى النخبوي",
+  PLATINUM: "المستوى البلاتيني",
+};
+
+type MembershipCardProps = {
+  profile: ProfileResponse;
+};
+
+export function MembershipCard({ profile }: MembershipCardProps) {
+  const RADIUS = 88;
+  const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+  const STROKE_OFFSET =
+    CIRCUMFERENCE - (profile.progress / 100) * CIRCUMFERENCE;
+
   return (
     <div className="glass-card group relative overflow-hidden rounded-xl lg:col-span-8">
       <div className="absolute inset-0 bg-gradient-to-l from-primary/10 to-transparent opacity-50" />
       <div className="relative flex flex-col items-center justify-between gap-8 p-8 md:flex-row">
         <div className="space-y-4">
           <span className="inline-block rounded-full border border-primary/30 bg-primary/20 px-4 py-1 font-label text-label-caps tracking-widest text-primary">
-            {MEMBERSHIP.tier}
+            {TIER_LABELS[profile.membershipTier] ?? profile.membershipTier}
           </span>
           <h2 className="text-display-lg-mobile font-bold text-on-surface">
             رصيدك الحالي:{" "}
             <span className="text-primary">
-              {MEMBERSHIP.points.toLocaleString("ar-SA")} نقطة
+              {profile.loyaltyPoints.toLocaleString("ar-SA")} نقطة
             </span>
           </h2>
           <p className="max-w-md text-body-sm text-on-surface-variant">
             أنت الآن في قمة الفخامة. تبقى لك{" "}
-            {MEMBERSHIP.pointsToNext.toLocaleString("ar-SA")} نقطة للوصول إلى
-            مرتبة &quot;{MEMBERSHIP.nextTier}&quot; والاستمتاع بمزايا حصرية لا
-            مثيل لها.
+            {profile.pointsToNextTier.toLocaleString("ar-SA")} نقطة للوصول إلى
+            مرتبة &quot;{TIER_LABELS[profile.nextTier] ?? profile.nextTier}&quot;
+            والاستمتاع بمزايا حصرية لا مثيل لها.
           </p>
           <div className="flex gap-4 pt-4">
             <button
@@ -67,7 +79,7 @@ export function MembershipCard() {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-display-lg-mobile font-bold text-primary">
-              {MEMBERSHIP.progress}%
+              {profile.progress}%
             </span>
             <span className="font-label text-label-caps tracking-widest text-on-surface-variant">
               التقدم

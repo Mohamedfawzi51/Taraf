@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import {
   getAllProductSlugs,
   getProductBySlug,
-  getRelatedProducts,
-} from "@/lib/constants/products";
+} from "@/lib/services/products";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductInfo } from "@/components/product/ProductInfo";
 import { ProductSpecifications } from "@/components/product/ProductSpecifications";
@@ -16,34 +15,35 @@ type ProductPageProps = {
 };
 
 export async function generateStaticParams() {
-  return getAllProductSlugs().map((slug) => ({ slug }));
+  const slugs = await getAllProductSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const data = await getProductBySlug(slug);
 
-  if (!product) {
+  if (!data) {
     return { title: "منتج غير موجود" };
   }
 
   return {
-    title: `${product.name} | ترف`,
-    description: product.description,
+    title: `${data.product.name} | ترف`,
+    description: data.product.description,
   };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const data = await getProductBySlug(slug);
 
-  if (!product) {
+  if (!data) {
     notFound();
   }
 
-  const relatedProducts = getRelatedProducts(product);
+  const { product, related: relatedProducts } = data;
 
   return (
     <main className="mx-auto max-w-container-max overflow-x-hidden px-margin-mobile pb-section-gap pt-32 md:px-margin-desktop">

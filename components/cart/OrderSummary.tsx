@@ -1,4 +1,13 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useAuth } from "@/contexts/AuthProvider";
+import { useCart } from "@/contexts/CartProvider";
+import { checkout } from "@/lib/api/cart";
+import { fetchAddresses } from "@/lib/api/auth";
+import { ApiClientError } from "@/lib/api/client";
 import { formatSAR } from "@/lib/format";
 import { MaterialIcon } from "@/components/ui/MaterialIcon";
 
@@ -9,6 +18,40 @@ type OrderSummaryProps = {
 };
 
 export function OrderSummary({ subtotal, vat, total }: OrderSummaryProps) {
+  const { user } = useAuth();
+  const { refreshCart } = useCart();
+  const router = useRouter();
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleCheckout = async () => {
+    if (!user) {
+      router.push("/account");
+      return;
+    }
+
+    setCheckingOut(true);
+    setError(null);
+    try {
+      const addresses = await fetchAddresses();
+      const defaultAddress =
+        addresses.find((a) => a.isDefault) ?? addresses[0];
+      if (!defaultAddress) {
+        setError("يرجى إضافة عنوان شحن من لوحة الحساب");
+        return;
+      }
+      await checkout(defaultAddress.id);
+      await refreshCart();
+      router.push("/account");
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError ? err.message : "فشل إتمام الطلب"
+      );
+    } finally {
+      setCheckingOut(false);
+    }
+  };
+
   return (
     <aside className="lg:col-span-4">
       <div className="glass-card sticky top-28 p-8">
@@ -36,12 +79,20 @@ export function OrderSummary({ subtotal, vat, total }: OrderSummaryProps) {
           </span>
         </div>
 
+        {error && (
+          <p className="mb-4 text-body-sm text-error" role="alert">
+            {error}
+          </p>
+        )}
+
         <div className="space-y-4">
           <button
             type="button"
-            className="gold-gradient flex w-full items-center justify-center gap-3 rounded py-4 font-semibold text-on-primary transition-all hover:opacity-90"
+            onClick={handleCheckout}
+            disabled={checkingOut}
+            className="gold-gradient flex w-full items-center justify-center gap-3 rounded py-4 font-semibold text-on-primary transition-all hover:opacity-90 disabled:opacity-60"
           >
-            <span>إتمام عملية الشراء</span>
+            <span>{checkingOut ? "جاري المعالجة..." : "إتمام عملية الشراء"}</span>
             <MaterialIcon name="arrow_back" />
           </button>
           <Link

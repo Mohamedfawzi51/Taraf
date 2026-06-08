@@ -113,7 +113,11 @@ function BentoCard({ item }: { item: BentoItem }) {
   }
 }
 
-export function NewArrivalsSection() {
+export function NewArrivalsSection({
+  items = BENTO_ITEMS,
+}: {
+  items?: BentoItem[];
+}) {
   return (
     <section className="container mx-auto px-margin-mobile py-section-gap md:px-margin-desktop">
       <SectionHeader
@@ -135,7 +139,7 @@ export function NewArrivalsSection() {
           "md:h-[800px] md:grid-cols-4 md:grid-rows-2 md:items-stretch"
         )}
       >
-        {BENTO_ITEMS.map((item) => (
+        {items.map((item) => (
           <BentoCard key={item.id} item={item} />
         ))}
       </div>

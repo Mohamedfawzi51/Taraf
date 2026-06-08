@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogBreadcrumbs } from "@/components/collections/CatalogBreadcrumbs";
 import { CollectionsView } from "@/components/collections/CollectionsView";
-import { PRODUCTS } from "@/lib/constants/products";
 
 export const metadata: Metadata = {
   title: "المجموعات | ترف",
@@ -17,7 +16,7 @@ export default function CollectionsPage() {
           { label: "المجموعات" },
         ]}
       />
-      <CollectionsView products={PRODUCTS} />
+      <CollectionsView />
     </main>
   );
 }

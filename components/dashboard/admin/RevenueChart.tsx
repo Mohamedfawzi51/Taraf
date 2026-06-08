@@ -1,7 +1,20 @@
-import { REVENUE_CHART } from "@/lib/constants/dashboard";
+"use client";
+
 import { cn } from "@/lib/utils";
 
-export function RevenueChart() {
+type ChartPoint = {
+  period: string;
+  sales: number;
+  returns: number;
+};
+
+type RevenueChartProps = {
+  data: ChartPoint[];
+};
+
+export function RevenueChart({ data }: RevenueChartProps) {
+  const maxSales = Math.max(...data.map((d) => d.sales), 1);
+
   return (
     <div className="glass-card flex min-h-[400px] flex-col rounded-xl p-8 lg:col-span-2">
       <div className="mb-10 flex items-center justify-between">
@@ -25,23 +38,26 @@ export function RevenueChart() {
           ))}
         </div>
         <div className="relative flex h-48 w-full items-end justify-between gap-4">
-          {REVENUE_CHART.map((bar) => (
-            <div
-              key={bar.label}
-              className="flex h-full flex-col items-center justify-end gap-2"
-            >
+          {data.map((bar, index) => {
+            const height = `${Math.max(8, (bar.sales / maxSales) * 100)}%`;
+            return (
               <div
-                className={cn(
-                  "w-6 rounded-t-sm transition-all",
-                  "active" in bar && bar.active
-                    ? "bg-primary"
-                    : "bg-primary/20 hover:bg-primary"
-                )}
-                style={{ height: bar.height }}
-              />
-              <span className="text-[10px] text-outline">{bar.label}</span>
-            </div>
-          ))}
+                key={bar.period}
+                className="flex h-full flex-col items-center justify-end gap-2"
+              >
+                <div
+                  className={cn(
+                    "w-6 rounded-t-sm transition-all",
+                    index === data.length - 2
+                      ? "bg-primary"
+                      : "bg-primary/20 hover:bg-primary"
+                  )}
+                  style={{ height }}
+                />
+                <span className="text-[10px] text-outline">{bar.period}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
