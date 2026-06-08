@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { CatalogBreadcrumbs } from "@/components/collections/CatalogBreadcrumbs";
-import { CollectionsView } from "@/components/collections/CollectionsView";
+import { CatalogBreadcrumbs } from "@frontend/components/collections/CatalogBreadcrumbs";
+import { CollectionsView } from "@frontend/components/collections/CollectionsView";
 
 export const metadata: Metadata = {
   title: "المجموعات | ترف",

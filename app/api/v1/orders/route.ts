@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { jsonData, jsonError, parsePagination, jsonPaginated } from "@/lib/server/api";
-import { requireAuth } from "@/lib/server/auth";
-import { mapOrderStatus } from "@/lib/server/product-mapper";
-import { formatSAR } from "@/lib/format";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData, jsonError, parsePagination, jsonPaginated } from "@backend/lib/server/api";
+import { requireAuth } from "@backend/lib/server/auth";
+import { mapOrderStatus } from "@backend/lib/server/product-mapper";
+import { formatSAR } from "@shared/format";
 
 export async function GET(request: Request) {
   const { user, error } = await requireAuth(request);

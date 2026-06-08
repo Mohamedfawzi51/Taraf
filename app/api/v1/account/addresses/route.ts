@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { AddressIcon } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { jsonData, jsonError } from "@/lib/server/api";
-import { requireAuth } from "@/lib/server/auth";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData, jsonError } from "@backend/lib/server/api";
+import { requireAuth } from "@backend/lib/server/auth";
 
 export async function GET(request: Request) {
   const { user, error } = await requireAuth(request);

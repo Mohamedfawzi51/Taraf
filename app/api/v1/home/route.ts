@@ -1,8 +1,8 @@
-import { prisma } from "@/lib/prisma";
-import { jsonData } from "@/lib/server/api";
-import { productListInclude, mapProductListItem } from "@/lib/server/product-mapper";
-import { BENTO_ITEMS } from "@/lib/constants/content";
-import { FEATURES } from "@/lib/constants/content";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData } from "@backend/lib/server/api";
+import { productListInclude, mapProductListItem } from "@backend/lib/server/product-mapper";
+import { BENTO_ITEMS } from "@shared/constants/content";
+import { FEATURES } from "@shared/constants/content";
 
 export async function GET() {
   const [collections, featuredProducts] = await Promise.all([

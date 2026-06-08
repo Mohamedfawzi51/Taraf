@@ -1,8 +1,8 @@
-import { prisma } from "@/lib/prisma";
-import { jsonData, jsonError } from "@/lib/server/api";
-import { requireAdmin } from "@/lib/server/auth";
-import { formatSAR } from "@/lib/format";
-import { productListInclude } from "@/lib/server/product-mapper";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData, jsonError } from "@backend/lib/server/api";
+import { requireAdmin } from "@backend/lib/server/auth";
+import { formatSAR } from "@shared/format";
+import { productListInclude } from "@backend/lib/server/product-mapper";
 
 export async function GET(request: Request) {
   const { error } = await requireAdmin(request);

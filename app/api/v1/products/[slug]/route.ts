@@ -1,11 +1,10 @@
-import { prisma } from "@/lib/prisma";
-import { jsonData, jsonError } from "@/lib/server/api";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData, jsonError } from "@backend/lib/server/api";
 import {
   mapProductDetail,
   mapRelatedProduct,
   productDetailInclude,
-  productListInclude,
-} from "@/lib/server/product-mapper";
+} from "@backend/lib/server/product-mapper";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
