@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import {
   getAllProductSlugs,
   getProductBySlug,
-} from "@/lib/services/products";
-import { ProductGallery } from "@/components/product/ProductGallery";
-import { ProductInfo } from "@/components/product/ProductInfo";
-import { ProductSpecifications } from "@/components/product/ProductSpecifications";
-import { ProductReviews } from "@/components/product/ProductReviews";
-import { RelatedProducts } from "@/components/product/RelatedProducts";
+} from "@backend/lib/services/products";
+import { ProductGallery } from "@frontend/components/product/ProductGallery";
+import { ProductInfo } from "@frontend/components/product/ProductInfo";
+import { ProductSpecifications } from "@frontend/components/product/ProductSpecifications";
+import { ProductReviews } from "@frontend/components/product/ProductReviews";
+import { RelatedProducts } from "@frontend/components/product/RelatedProducts";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;

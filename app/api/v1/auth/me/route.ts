@@ -1,5 +1,5 @@
-import { jsonData, jsonError } from "@/lib/server/api";
-import { requireAuth } from "@/lib/server/auth";
+import { jsonData, jsonError } from "@backend/lib/server/api";
+import { requireAuth } from "@backend/lib/server/auth";
 
 export async function GET(request: Request) {
   const { user, error } = await requireAuth(request);

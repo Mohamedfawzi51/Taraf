@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { calcTotals, jsonData, jsonError } from "@/lib/server/api";
-import { requireAuth } from "@/lib/server/auth";
+import { prisma } from "@backend/lib/prisma";
+import { calcTotals, jsonData, jsonError } from "@backend/lib/server/api";
+import { requireAuth } from "@backend/lib/server/auth";
 import {
   generateOrderNumber,
   getOrCreateCart,
   mapCartResponse,
-} from "@/lib/server/cart";
+} from "@backend/lib/server/cart";
 
 const checkoutSchema = z.object({
   addressId: z.string(),

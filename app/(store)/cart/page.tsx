@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CartView } from "@/components/cart/CartView";
+import { CartView } from "@frontend/components/cart/CartView";
 
 export const metadata: Metadata = {
   title: "حقيبة التسوق | ترف",

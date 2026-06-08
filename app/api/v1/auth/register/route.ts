@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { jsonData, jsonError } from "@/lib/server/api";
-import { hashPassword, signToken } from "@/lib/server/auth";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData, jsonError } from "@backend/lib/server/api";
+import { hashPassword, signToken } from "@backend/lib/server/auth";
 
 const registerSchema = z.object({
   email: z.string().email(),

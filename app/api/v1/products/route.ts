@@ -1,11 +1,11 @@
-import { prisma } from "@/lib/prisma";
-import { jsonData, jsonError, jsonPaginated, parsePagination } from "@/lib/server/api";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData, jsonError, jsonPaginated, parsePagination } from "@backend/lib/server/api";
 import {
   buildProductOrderBy,
   buildProductWhere,
   mapProductListItem,
   productListInclude,
-} from "@/lib/server/product-mapper";
+} from "@backend/lib/server/product-mapper";
 
 export async function GET(request: Request) {
   try {

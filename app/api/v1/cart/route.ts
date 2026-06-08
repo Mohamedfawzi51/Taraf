@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { jsonData, jsonError } from "@/lib/server/api";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData, jsonError } from "@backend/lib/server/api";
 import {
   getOrCreateCart,
   mapCartResponse,
-} from "@/lib/server/cart";
-import { getSessionId } from "@/lib/server/auth";
+} from "@backend/lib/server/cart";
+import { getSessionId } from "@backend/lib/server/auth";
 
 export async function GET(request: Request) {
   try {

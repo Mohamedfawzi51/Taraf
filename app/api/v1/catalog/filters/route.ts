@@ -1,5 +1,5 @@
-import { CATALOG_BRANDS, CATALOG_CATEGORIES } from "@/lib/constants/catalog";
-import { jsonData } from "@/lib/server/api";
+import { CATALOG_BRANDS, CATALOG_CATEGORIES } from "@shared/constants/catalog";
+import { jsonData } from "@backend/lib/server/api";
 
 export async function GET() {
   return jsonData({

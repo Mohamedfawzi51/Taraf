@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { jsonData, jsonError } from "@/lib/server/api";
-import { getOrCreateCart, mapCartResponse } from "@/lib/server/cart";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData, jsonError } from "@backend/lib/server/api";
+import { getOrCreateCart, mapCartResponse } from "@backend/lib/server/cart";
 
 type RouteContext = { params: Promise<{ itemId: string }> };
 

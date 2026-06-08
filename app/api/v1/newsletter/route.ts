@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { jsonData, jsonError } from "@/lib/server/api";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData, jsonError } from "@backend/lib/server/api";
 
 const schema = z.object({
   email: z.string().email(),

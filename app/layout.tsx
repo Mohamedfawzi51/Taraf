@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
-import { AuthProvider } from "@/contexts/AuthProvider";
-import { CartProvider } from "@/contexts/CartProvider";
-import { SITE } from "@/lib/constants/navigation";
+import { AuthProvider } from "@frontend/contexts/AuthProvider";
+import { CartProvider } from "@frontend/contexts/CartProvider";
+import { SITE } from "@frontend/lib/constants/navigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

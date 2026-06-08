@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma";
-import { jsonData } from "@/lib/server/api";
-import { mapProductListItem, productListInclude } from "@/lib/server/product-mapper";
+import { prisma } from "@backend/lib/prisma";
+import { jsonData } from "@backend/lib/server/api";
+import { mapProductListItem, productListInclude } from "@backend/lib/server/product-mapper";
 
 export async function GET() {
   const collections = await prisma.collection.findMany({

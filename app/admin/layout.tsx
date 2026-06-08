@@ -1,4 +1,4 @@
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { DashboardShell } from "@frontend/components/dashboard/DashboardShell";
 
 export default function AdminLayout({
   children,
