@@ -28,11 +28,15 @@ function FeatureCard({ feature }: { feature: FeatureItem }) {
   );
 }
 
-export function FeaturesSection() {
+export function FeaturesSection({
+  features = FEATURES,
+}: {
+  features?: FeatureItem[];
+}) {
   return (
     <section className="container mx-auto px-margin-mobile py-section-gap md:px-margin-desktop">
       <div className="grid grid-cols-1 gap-12 md:grid-cols-3">
-        {FEATURES.map((feature) => (
+        {features.map((feature) => (
           <FeatureCard key={feature.id} feature={feature} />
         ))}
       </div>

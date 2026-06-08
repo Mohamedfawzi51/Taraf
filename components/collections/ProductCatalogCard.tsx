@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { Product } from "@/types";
+import { useCart } from "@/contexts/CartProvider";
 import { getProductPath } from "@/lib/constants/products";
 import { MaterialIcon } from "@/components/ui/MaterialIcon";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,20 @@ type ProductCatalogCardProps = {
 };
 
 export function ProductCatalogCard({ product }: ProductCatalogCardProps) {
+  const { addToCart } = useCart();
   const [isFavorite, setIsFavorite] = useState(false);
+  const [adding, setAdding] = useState(false);
+
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setAdding(true);
+    try {
+      await addToCart(product.slug, 1);
+    } finally {
+      setAdding(false);
+    }
+  };
 
   return (
     <article className="group relative overflow-hidden rounded-lg bg-surface-container-low transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(242,202,80,0.1)]">
@@ -74,7 +88,9 @@ export function ProductCatalogCard({ product }: ProductCatalogCardProps) {
           </span>
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-full gold-gradient text-on-primary"
+            onClick={handleAddToCart}
+            disabled={adding}
+            className="flex h-10 w-10 items-center justify-center rounded-full gold-gradient text-on-primary disabled:opacity-60"
             aria-label={`إضافة ${product.name} إلى السلة`}
           >
             <MaterialIcon name="add_shopping_cart" filled />

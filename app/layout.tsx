@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/contexts/AuthProvider";
 import { CartProvider } from "@/contexts/CartProvider";
 import { SITE } from "@/lib/constants/navigation";
 
@@ -41,7 +42,9 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full bg-background text-body-lg text-on-background selection:bg-primary/30">
-        <CartProvider>{children}</CartProvider>
+        <AuthProvider>
+          <CartProvider>{children}</CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

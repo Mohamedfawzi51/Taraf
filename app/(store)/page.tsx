@@ -3,19 +3,22 @@ import { NewArrivalsSection } from "@/components/sections/NewArrivalsSection";
 import { FeaturedCollectionsSection } from "@/components/sections/FeaturedCollectionsSection";
 import { FeaturesSection } from "@/components/sections/FeaturesSection";
 import { NewsletterSection } from "@/components/sections/NewsletterSection";
+import { getHomeData } from "@/lib/services/products";
 
-export default function Home() {
+export default async function Home() {
+  const home = await getHomeData();
+
   return (
     <main className="pt-20">
-      <HeroSection />
+      <HeroSection hero={home.hero} />
       <div data-reveal>
-        <NewArrivalsSection />
+        <NewArrivalsSection items={home.bentoItems} />
       </div>
       <div data-reveal>
-        <FeaturedCollectionsSection />
+        <FeaturedCollectionsSection collections={home.collections} />
       </div>
       <div data-reveal>
-        <FeaturesSection />
+        <FeaturesSection features={home.features} />
       </div>
       <div data-reveal>
         <NewsletterSection />

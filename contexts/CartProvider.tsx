@@ -4,12 +4,19 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import type { CartItem } from "@/types";
-import { INITIAL_CART_ITEMS, VAT_RATE } from "@/lib/constants/cart";
+import {
+  addToCart as apiAddToCart,
+  fetchCart,
+  removeCartItem,
+  updateCartItem,
+} from "@/lib/api/cart";
+import type { CartResponse } from "@/lib/api/types";
 
 type CartContextValue = {
   items: CartItem[];
@@ -17,48 +24,122 @@ type CartContextValue = {
   subtotal: number;
   vat: number;
   total: number;
-  updateQuantity: (id: string, delta: number) => void;
-  removeItem: (id: string) => void;
+  loading: boolean;
+  updateQuantity: (id: string, delta: number) => Promise<void>;
+  removeItem: (id: string) => Promise<void>;
+  addToCart: (slug: string, quantity?: number) => Promise<void>;
+  refreshCart: () => Promise<void>;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+function applyCartResponse(data: CartResponse) {
+  return {
+    items: data.items.map((item) => ({
+      id: item.id,
+      productId: item.productId,
+      slug: item.slug,
+      name: item.name,
+      description: item.description,
+      price: item.price,
+      image: item.image,
+      imageAlt: item.imageAlt,
+      quantity: item.quantity,
+    })),
+    subtotal: data.subtotal,
+    vat: data.vat,
+    total: data.total,
+    itemCount: data.itemCount,
+  };
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(INITIAL_CART_ITEMS);
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [subtotal, setSubtotal] = useState(0);
+  const [vat, setVat] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [itemCount, setItemCount] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  const updateQuantity = useCallback((id: string, delta: number) => {
-    setItems((current) =>
-      current.map((item) => {
-        if (item.id !== id) return item;
-        const next = Math.max(1, item.quantity + delta);
-        return { ...item, quantity: next };
-      })
-    );
+  const applyResponse = useCallback((data: CartResponse) => {
+    const next = applyCartResponse(data);
+    setItems(next.items);
+    setSubtotal(next.subtotal);
+    setVat(next.vat);
+    setTotal(next.total);
+    setItemCount(next.itemCount);
   }, []);
 
-  const removeItem = useCallback((id: string) => {
-    setItems((current) => current.filter((item) => item.id !== id));
-  }, []);
+  const refreshCart = useCallback(async () => {
+    try {
+      const data = await fetchCart();
+      applyResponse(data);
+    } catch {
+      setItems([]);
+      setSubtotal(0);
+      setVat(0);
+      setTotal(0);
+      setItemCount(0);
+    }
+  }, [applyResponse]);
 
-  const value = useMemo(() => {
-    const subtotal = items.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0
-    );
-    const vat = Math.round(subtotal * VAT_RATE);
-    const total = subtotal + vat;
-    const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  useEffect(() => {
+    refreshCart().finally(() => setLoading(false));
+  }, [refreshCart]);
 
-    return {
+  const addToCart = useCallback(
+    async (slug: string, quantity = 1) => {
+      const data = await apiAddToCart({ slug, quantity });
+      applyResponse(data);
+    },
+    [applyResponse]
+  );
+
+  const updateQuantity = useCallback(
+    async (id: string, delta: number) => {
+      const item = items.find((i) => i.id === id);
+      if (!item) return;
+      const nextQty = Math.max(1, item.quantity + delta);
+      const data = await updateCartItem(id, nextQty);
+      applyResponse(data);
+    },
+    [items, applyResponse]
+  );
+
+  const removeItem = useCallback(
+    async (id: string) => {
+      const data = await removeCartItem(id);
+      applyResponse(data);
+    },
+    [applyResponse]
+  );
+
+  const value = useMemo(
+    () => ({
       items,
       itemCount,
       subtotal,
       vat,
       total,
+      loading,
       updateQuantity,
       removeItem,
-    };
-  }, [items, updateQuantity, removeItem]);
+      addToCart,
+      refreshCart,
+    }),
+    [
+      items,
+      itemCount,
+      subtotal,
+      vat,
+      total,
+      loading,
+      updateQuantity,
+      removeItem,
+      addToCart,
+      refreshCart,
+    ]
+  );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

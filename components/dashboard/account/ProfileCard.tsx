@@ -1,7 +1,13 @@
-import { DASHBOARD_USER } from "@/lib/constants/dashboard";
+"use client";
+
+import type { ProfileResponse } from "@/lib/api/types";
 import { MaterialIcon } from "@/components/ui/MaterialIcon";
 
-export function ProfileCard() {
+type ProfileCardProps = {
+  profile: ProfileResponse;
+};
+
+export function ProfileCard({ profile }: ProfileCardProps) {
   return (
     <div className="flex flex-col justify-between rounded-xl border border-outline-variant/30 bg-surface-container p-8 lg:col-span-4">
       <div>
@@ -12,7 +18,7 @@ export function ProfileCard() {
           <div className="flex items-center justify-between">
             <span className="text-body-sm text-on-surface-variant">الاسم</span>
             <span className="text-body-sm font-semibold text-on-surface">
-              {DASHBOARD_USER.name}
+              {profile.name}
             </span>
           </div>
           <div className="flex items-center justify-between">
@@ -20,7 +26,7 @@ export function ProfileCard() {
               البريد الإلكتروني
             </span>
             <span className="text-body-sm font-semibold text-on-surface">
-              {DASHBOARD_USER.email}
+              {profile.email}
             </span>
           </div>
           <div className="flex items-center justify-between">
@@ -28,7 +34,7 @@ export function ProfileCard() {
               رقم الجوال
             </span>
             <span className="text-body-sm font-semibold text-on-surface" dir="ltr">
-              {DASHBOARD_USER.phone}
+              {profile.phone ?? "—"}
             </span>
           </div>
         </div>

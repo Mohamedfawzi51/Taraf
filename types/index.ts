@@ -92,6 +92,8 @@ export type RelatedProduct = {
 
 export type CartItem = {
   id: string;
+  productId?: string;
+  slug?: string;
   name: string;
   description: string;
   price: number;

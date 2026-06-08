@@ -1,21 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Product, ProductCategory } from "@/types";
 import {
-  CATALOG_BRANDS,
-  CATALOG_CATEGORIES,
   CATALOG_PAGE_SIZE,
-  CATALOG_TOTAL,
   SORT_OPTIONS,
   type CatalogBrandId,
   type SortOptionId,
 } from "@/lib/constants/catalog";
+import { fetchCatalogFilters, fetchProducts } from "@/lib/api/products";
 import { ProductCatalogCard } from "@/components/collections/ProductCatalogCard";
 import { MaterialIcon } from "@/components/ui/MaterialIcon";
 import { cn } from "@/lib/utils";
 
+type FilterOption = { id: string; label: string };
+
 type CollectionFiltersProps = {
+  categories: FilterOption[];
+  brands: FilterOption[];
+  priceMax: number;
   selectedCategories: ProductCategory[];
   onCategoriesChange: (categories: ProductCategory[]) => void;
   maxPrice: number;
@@ -25,6 +28,9 @@ type CollectionFiltersProps = {
 };
 
 export function CollectionFilters({
+  categories,
+  brands,
+  priceMax,
   selectedCategories,
   onCategoriesChange,
   maxPrice,
@@ -47,21 +53,23 @@ export function CollectionFilters({
           التصنيفات
         </h2>
         <div className="mb-8 space-y-4">
-          {CATALOG_CATEGORIES.map((category) => (
+          {categories.map((category) => (
             <label
               key={category.id}
               className="group flex cursor-pointer items-center gap-3"
             >
               <input
                 type="checkbox"
-                checked={selectedCategories.includes(category.id)}
-                onChange={() => toggleCategory(category.id)}
+                checked={selectedCategories.includes(
+                  category.id as ProductCategory
+                )}
+                onChange={() => toggleCategory(category.id as ProductCategory)}
                 className="rounded border-outline bg-surface-container text-primary focus:ring-primary"
               />
               <span
                 className={cn(
                   "text-body-sm transition-colors",
-                  selectedCategories.includes(category.id)
+                  selectedCategories.includes(category.id as ProductCategory)
                     ? "text-on-surface"
                     : "text-on-surface-variant group-hover:text-on-surface"
                 )}
@@ -79,7 +87,7 @@ export function CollectionFilters({
           <input
             type="range"
             min={0}
-            max={10000}
+            max={priceMax}
             step={100}
             value={maxPrice}
             onChange={(e) => onMaxPriceChange(Number(e.target.value))}
@@ -99,7 +107,7 @@ export function CollectionFilters({
           onChange={(e) => onBrandChange(e.target.value as CatalogBrandId)}
           className="w-full rounded-lg border border-outline-variant bg-surface-container p-3 text-body-sm text-on-surface outline-none focus:border-primary"
         >
-          {CATALOG_BRANDS.map((b) => (
+          {brands.map((b) => (
             <option key={b.id} value={b.id}>
               {b.label}
             </option>
@@ -110,11 +118,12 @@ export function CollectionFilters({
   );
 }
 
-type CollectionsViewProps = {
-  products: Product[];
-};
+export function CollectionsView() {
+  const [categories, setCategories] = useState<FilterOption[]>([]);
+  const [brands, setBrands] = useState<FilterOption[]>([]);
+  const [priceMax, setPriceMax] = useState(10000);
+  const [catalogTotal, setCatalogTotal] = useState(0);
 
-export function CollectionsView({ products }: CollectionsViewProps) {
   const [selectedCategories, setSelectedCategories] = useState<ProductCategory[]>(
     ["watches"]
   );
@@ -123,44 +132,74 @@ export function CollectionsView({ products }: CollectionsViewProps) {
   const [sort, setSort] = useState<SortOptionId>("newest");
   const [page, setPage] = useState(1);
 
-  const filtered = useMemo(() => {
-    let result = products.filter((p) => p.priceAmount <= maxPrice);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [filteredCount, setFilteredCount] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-    if (selectedCategories.length > 0) {
-      result = result.filter((p) => selectedCategories.includes(p.category));
+  useEffect(() => {
+    fetchProducts({ limit: 1 })
+      .then((res) => setCatalogTotal(res.meta.total))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    fetchCatalogFilters()
+      .then((res) => {
+        setCategories(res.data.categories);
+        setBrands(res.data.brands);
+        setPriceMax(res.data.priceRange.max);
+        setMaxPrice(res.data.priceRange.max);
+      })
+      .catch(() => {});
+  }, []);
+
+  const loadProducts = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetchProducts({
+        category:
+          selectedCategories.length > 0 ? selectedCategories : undefined,
+        brand: brand !== "all" ? brand : undefined,
+        maxPrice,
+        sort,
+        page,
+        limit: CATALOG_PAGE_SIZE,
+      });
+      setProducts(res.data);
+      setFilteredCount(res.meta.total);
+      setCatalogTotal(res.meta.total);
+      setTotalPages(res.meta.totalPages);
+    } catch {
+      setProducts([]);
+      setFilteredCount(0);
+      setTotalPages(1);
+    } finally {
+      setLoading(false);
     }
+  }, [selectedCategories, brand, maxPrice, sort, page]);
 
-    if (brand !== "all") {
-      result = result.filter((p) => p.brand === brand);
-    }
-
-    switch (sort) {
-      case "price-asc":
-        return [...result].sort((a, b) => a.priceAmount - b.priceAmount);
-      case "price-desc":
-        return [...result].sort((a, b) => b.priceAmount - a.priceAmount);
-      default:
-        return [...result].sort((a, b) => b.createdAt - a.createdAt);
-    }
-  }, [products, selectedCategories, maxPrice, brand, sort]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / CATALOG_PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const paginated = filtered.slice(
-    (currentPage - 1) * CATALOG_PAGE_SIZE,
-    currentPage * CATALOG_PAGE_SIZE
-  );
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
 
   const handleFilterChange = <T,>(setter: (v: T) => void, value: T) => {
     setter(value);
     setPage(1);
   };
 
+  const currentPage = Math.min(page, totalPages);
+
   return (
     <div className="flex flex-col gap-gutter md:flex-row-reverse">
       <CollectionFilters
+        categories={categories}
+        brands={brands}
+        priceMax={priceMax}
         selectedCategories={selectedCategories}
-        onCategoriesChange={(v) => handleFilterChange(setSelectedCategories, v)}
+        onCategoriesChange={(v) =>
+          handleFilterChange(setSelectedCategories, v)
+        }
         maxPrice={maxPrice}
         onMaxPriceChange={(v) => handleFilterChange(setMaxPrice, v)}
         brand={brand}
@@ -172,9 +211,9 @@ export function CollectionsView({ products }: CollectionsViewProps) {
           <p className="text-body-sm text-on-surface-variant">
             عرض{" "}
             <span className="font-bold text-on-surface">
-              {filtered.length.toLocaleString("ar-SA")}
+              {filteredCount.toLocaleString("ar-SA")}
             </span>{" "}
-            من أصل {CATALOG_TOTAL.toLocaleString("ar-SA")} منتج
+            من أصل {catalogTotal.toLocaleString("ar-SA")} منتج
           </p>
           <div className="flex items-center gap-4">
             <span className="text-body-sm text-on-surface-variant">
@@ -196,9 +235,13 @@ export function CollectionsView({ products }: CollectionsViewProps) {
           </div>
         </div>
 
-        {paginated.length > 0 ? (
+        {loading ? (
+          <div className="py-16 text-center text-on-surface-variant">
+            جاري التحميل...
+          </div>
+        ) : products.length > 0 ? (
           <div className="grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-3">
-            {paginated.map((product) => (
+            {products.map((product) => (
               <ProductCatalogCard key={product.slug} product={product} />
             ))}
           </div>
